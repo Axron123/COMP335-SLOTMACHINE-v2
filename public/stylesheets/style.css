@@ -1,0 +1,305 @@
+
+/* General styling */
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --item-height: 100px;
+  --pixel-dark: #17152e;
+  --pixel-purple: #45236b;
+  --pixel-pink: #ed4b9b;
+  --pixel-orange: #ffad32;
+  --pixel-cyan: #4deeea;
+}
+
+body {
+  background-color: #17152e;
+  background-image:
+      linear-gradient(90deg, #211d40 2px, transparent 2px),
+      linear-gradient(#211d40 2px, transparent 2px);
+  background-size: 32px 32px;
+
+  margin: 0;
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  font-family: monospace;
+  color: white;
+}
+
+/* Page heading */
+
+h1 {
+  color: var(--pixel-orange);
+  font-size: 36px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 5px;
+
+  text-shadow:
+      4px 4px 0 #a34420,
+      8px 8px 0 #080718;
+
+  margin-bottom: 5px;
+}
+
+p {
+  color: var(--pixel-cyan);
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin-bottom: 30px;
+}
+
+/* Arcade cabinet */
+
+#container {
+  background-color: #302052;
+  padding: 35px;
+
+  border: 8px solid var(--pixel-orange);
+
+  box-shadow:
+      0 0 0 8px #a34420,
+      0 12px 0 8px #080718,
+      12px 20px 0 #080718;
+
+  position: relative;
+}
+
+/* Reel window */
+
+.window {
+  width: 548px;
+  position: relative;
+  overflow: hidden;
+  height: calc(3 * var(--item-height));
+
+  background-color: #100d24;
+  border: 4px solid #100d24;
+}
+
+.window::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background-color: rgba(0, 0, 0, 0.35);
+  z-index: 5;
+}
+
+.window::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background-color: rgba(0, 0, 0, 0.35);
+  z-index: 5;
+}
+
+.window-border {
+  padding: 6px;
+  background-color: var(--pixel-cyan);
+
+  border: 4px solid #ffffff;
+
+  box-shadow:
+      0 0 0 4px #17152e,
+      0 0 0 8px var(--pixel-pink);
+}
+
+/* Reel symbols */
+
+.icon {
+  width: 80px;
+  height: var(--item-height);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  position: relative;
+}
+
+.outer-col {
+  overflow-y: hidden;
+  width: 100px;
+  float: left;
+
+  background-color: var(--pixel-purple);
+
+  background-image:
+      linear-gradient(
+          to bottom,
+          #21113c,
+          #51246f,
+          #21113c
+      );
+
+  height: calc(var(--item-height) * 3);
+}
+
+.outer-spacer {
+  width: 8px;
+  height: 100%;
+  float: left;
+
+  border-right: 2px solid #ffad32;
+
+  background-color: #a34420;
+}
+
+.col {
+  padding: 0 10px;
+  will-change: transform;
+
+  transform: translateY(
+      calc(-100% + var(--item-height) * 3)
+  );
+}
+
+.col img {
+  max-width: 80px;
+  max-height: 80px;
+  transform: scale(3);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+
+  margin: 0;
+  position: relative;
+  z-index: 3;
+
+  image-rendering: pixelated;
+}
+
+/* Spinning coin */
+
+/* Spinning coin */
+
+.coin {
+  width: 64px;
+  height: 64px;
+
+  background-image: url("/images/coin4_16x16.png");
+  background-repeat: no-repeat;
+
+  background-size: 576px 64px;
+
+  animation: coin-spin 0.8s steps(9) infinite;
+
+  image-rendering: pixelated;
+}
+
+.col .coin {
+  position: relative;
+  z-index: 3;
+
+  transform: scale(.6);
+}
+
+@keyframes coin-spin {
+  from {
+      background-position: 0 0;
+  }
+
+  to {
+      background-position: -576px 0;
+  }
+}
+
+/* Symbol shadow */
+
+.col .icon::after {
+  content: "";
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  width: 1px;
+  height: 1px;
+
+  background-color: transparent;
+  box-shadow: 0 0 25px 20px rgba(0, 0, 0, 0.5);
+
+  z-index: 2;
+}
+
+/* Spin button */
+
+.start-button {
+  display: block;
+
+  margin: 30px auto 0;
+  padding: 15px 35px;
+
+  background-color: var(--pixel-orange);
+  color: #17152e;
+
+  border: 4px solid white;
+
+  font-family: monospace;
+  font-size: 20px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+
+  cursor: pointer;
+
+  box-shadow:
+      0 6px 0 #a34420,
+      0 10px 0 #080718;
+}
+
+.start-button:hover {
+  background-color: var(--pixel-cyan);
+}
+
+.start-button:active {
+  transform: translateY(6px);
+  box-shadow:
+      0 0 0 #a34420,
+      0 4px 0 #080718;
+}
+
+/* Spinning animation */
+
+#container.spinning .outer-col:nth-of-type(2) .col {
+  animation-delay: 0.01s;
+}
+
+#container.spinning .outer-col:nth-of-type(3) .col {
+  animation-delay: 0.02s;
+}
+
+#container.spinning .outer-col:nth-of-type(4) .col {
+  animation-delay: 0.03s;
+}
+
+#container.spinning .col {
+  animation-name: scroll;
+  animation-iteration-count: 1;
+
+  /*choppy spin animation*/
+  /*animation-timing-function: steps(30, end);*/
+
+  /*smooth spin animation*/
+  animation-timing-function: cubic-bezier(.65, .97, .72, 1);
+}
+
+@keyframes scroll {
+  to {
+      transform: translateY(0);
+  }
+}
