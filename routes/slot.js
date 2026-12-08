@@ -1,7 +1,7 @@
 var express = require('express');
 var router = express.Router();
 
-const { generateOutcome } = require('../utils/slotMachine');
+const { generateOutcome } = require('./slotMachine');
 
 //handle spin request
 router.post('/', function(req, res) {
