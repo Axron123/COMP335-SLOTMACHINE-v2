@@ -96,6 +96,8 @@ async function requestOutcome() {
 
 
 //after spin is requested, play animation until outcome is displayed
+
+
 async function spin() {
     let button = document.querySelector('.start-button');
 
@@ -106,15 +108,33 @@ async function spin() {
             method: 'POST'
         });
 
+        const data = await response.json();
+
+        // Handle insufficient credits
         if (!response.ok) {
-            throw new Error('Failed to get spin outcome');
+            document.getElementById('game-message').textContent =
+                data.error || 'Unable to spin';
+
+            if (data.credits !== undefined) {
+                document.getElementById('credits').textContent = data.credits;
+            }
+
+            button.disabled = false;
+            return;
         }
 
-        const data = await response.json();
+        // Update credits
+        document.getElementById('credits').textContent = data.credits;
+
+        // Display win or loss
+        document.getElementById('game-message').textContent =
+            data.win
+                ? 'You won ' + data.payout + ' credits!'
+                : 'No win this time!';
 
         let duration = BASE_SPINNING_DURATION;
 
-        //set animation duration for each reel
+        // Set animation duration for each reel
         for (let i = 0; i < cols.length; i++) {
             duration += COLUMN_SPINNING_DURATION;
 
@@ -123,48 +143,54 @@ async function spin() {
             duration += randomDuration();
         }
 
-        //start the reel animation
-        document.getElementById('container').classList.add('spinning');
+        // Start the reel animation
+        const container = document.getElementById('container');
+        container.classList.remove('spinning');
+        void container.offsetWidth;
+        container.classList.add('spinning');
 
-        //update symbols while reels are spinning
+        // Update symbols while reels are spinning
         window.setTimeout(function() {
             setResult(data.outcome);
         }, BASE_SPINNING_DURATION * 1000 / 2);
 
-        //stop animation and re-enable button
+        // Stop animation and unlock button
         window.setTimeout(function() {
-            document.getElementById('container').classList.remove('spinning');
+            container.classList.remove('spinning');
             button.disabled = false;
         }, duration * 1000);
 
     } catch (error) {
         console.error('Spin error:', error);
+
+        document.getElementById('game-message').textContent =
+            'Error spinning. Please try again.';
+
         button.disabled = false;
     }
 }
 
+
+
+function randomDuration() {
+    return Math.floor(Math.random() * 10) / 100;
+}
 function setResult(outcome) {
-    //loop through all reels
+    // Loop through all reels
     for (let i = 0; i < cols.length; i++) {
 
         let col = cols[i];
-
         let results = outcome[i];
-
         let icons = col.querySelectorAll('.icon');
 
         for (let j = 0; j < 3; j++) {
             let item = createItem(results[j]);
 
-            //replace the first three symbols
+            // Replace the first three symbols
             icons[j].outerHTML = item;
 
-            //replace the duplicated last three symbols
+            // Replace the duplicated last three symbols
             icons[icons.length - 3 + j].outerHTML = item;
         }
     }
-}
-
-function randomDuration() {
-    return Math.floor(Math.random() * 10) / 100;
 }
