@@ -20,6 +20,7 @@ var slotRouter = require('./routes/slot');
 var authRouter = require('./routes/auth');
 
 var app = express();
+app.set('trust proxy', 1);
 
 // General middleware
 app.use(logger('dev'));
