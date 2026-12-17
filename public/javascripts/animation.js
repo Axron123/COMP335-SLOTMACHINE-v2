@@ -47,14 +47,18 @@ function createItem(icon) {
 function setInitialItems() {
     let baseItemAmount = 40;
 
+    //loop through each coloumn/reel
+
     for (let i = 0; i < cols.length; i++) {
         let col = cols[i];
 
+        //formula to add more items to subsequent reels
         let amountOfItems = baseItemAmount + (i * 3);
 
         let items = '';
         let firstThreeItems = '';
 
+        //loop through items in a single column/reel
         for (let x = 0; x < amountOfItems; x++) {
             let icon = getRandomIcon();
 
@@ -68,12 +72,12 @@ function setInitialItems() {
             }
         }
 
-        //duplicate the first three symbols at the end
+        //duplicate the first three symbols at the end, creates seamless transition when animation jumps to original position
         col.innerHTML = items + firstThreeItems;
     }
 }
 
-//request spin outcome from the server
+/*request spin outcome from the server
 async function requestOutcome() {
     try {
         const response = await fetch('/spin', {
@@ -88,6 +92,7 @@ async function requestOutcome() {
         console.error('Error getting spin outcome:', error);
     }
 }
+*/
 
 
 //after spin is requested, play animation until outcome is displayed
@@ -139,7 +144,9 @@ async function spin() {
 }
 
 function setResult(outcome) {
+    //loop through all reels
     for (let i = 0; i < cols.length; i++) {
+
         let col = cols[i];
 
         let results = outcome[i];
