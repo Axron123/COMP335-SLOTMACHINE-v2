@@ -9,6 +9,7 @@ const ICONS = [
 
 const BASE_SPINNING_DURATION = 2.7;
 const COLUMN_SPINNING_DURATION = 0.3;
+const ITEM_HEIGHT = 100;
 
 let cols;
 
@@ -17,16 +18,153 @@ window.addEventListener('DOMContentLoaded', function() {
 
     setInitialItems();
 
-    document.querySelector('.start-button')
-        .addEventListener('click', spin);
+    const spinButton = document.querySelector('.start-button');
+    spinButton.disabled = true;
+
+    spinButton.addEventListener('click', spin);
+
+    setupAuthentication();
+
+    checkSession();
 });
 
-//randomly select symbol from ICONS
+
+// --------------------------------------
+// AUTHENTICATION
+// --------------------------------------
+
+function setupAuthentication() {
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const showRegisterButton = document.getElementById('show-register');
+
+    // Show the registration form
+    showRegisterButton.addEventListener('click', function() {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'flex';
+        showRegisterButton.style.display = 'none';
+
+        document.querySelector('#login-panel h2').textContent =
+            'CREATE ACCOUNT';
+
+        document.getElementById('login-message').textContent = '';
+    });
+
+    // Register a new account
+    registerForm.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const username = document.getElementById('register-username').value;
+        const password = document.getElementById('register-password').value;
+        const message = document.getElementById('login-message');
+
+        try {
+            const response = await fetch('/auth/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                message.textContent = data.message;
+                return;
+            }
+
+            message.textContent = 'Account created! Please log in.';
+
+            registerForm.style.display = 'none';
+            loginForm.style.display = 'flex';
+            showRegisterButton.style.display = 'block';
+
+            document.querySelector('#login-panel h2').textContent =
+                'PLAYER LOGIN';
+
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = '';
+
+        } catch (error) {
+            console.error(error);
+            message.textContent = 'Unable to connect to server.';
+        }
+    });
+
+    // Log in an existing account
+    loginForm.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const message = document.getElementById('login-message');
+
+        try {
+            const response = await fetch('/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                message.textContent = data.message;
+                return;
+            }
+
+            updatePlayerInterface(data.user);
+
+        } catch (error) {
+            console.error(error);
+            message.textContent = 'Unable to connect to server.';
+        }
+    });
+}
+
+
+// Check whether the player is already logged in
+async function checkSession() {
+    try {
+        const response = await fetch('/auth/me');
+
+        if (!response.ok) {
+            return;
+        }
+
+        const data = await response.json();
+
+        updatePlayerInterface(data.user);
+
+    } catch (error) {
+        console.error('Unable to check session:', error);
+    }
+}
+
+
+// Update the interface after login
+function updatePlayerInterface(user) {
+    document.getElementById('login-panel').style.display = 'none';
+
+    document.getElementById('credits').textContent =
+        `Credits: ${user.credits}`;
+
+    document.querySelector('.start-button').disabled = false;
+}
+
+
+// --------------------------------------
+// REEL SYMBOLS
+// --------------------------------------
+
 function getRandomIcon() {
     return ICONS[Math.floor(Math.random() * ICONS.length)];
 }
 
-//create the HTML for a symbol
+
 function createItem(icon) {
     if (icon === 'coin') {
         return `
@@ -43,61 +181,42 @@ function createItem(icon) {
     `;
 }
 
-//fill reels with random symbols
-function setInitialItems() {
-    let baseItemAmount = 40;
 
-    //loop through each coloumn/reel
+// Fill the reels with random symbols
+function setInitialItems() {
+    const baseItemAmount = 40;
 
     for (let i = 0; i < cols.length; i++) {
-        let col = cols[i];
-
-        //formula to add more items to subsequent reels
-        let amountOfItems = baseItemAmount + (i * 3);
+        const col = cols[i];
+        const amountOfItems = baseItemAmount + (i * 3);
 
         let items = '';
         let firstThreeItems = '';
 
-        //loop through items in a single column/reel
         for (let x = 0; x < amountOfItems; x++) {
-            let icon = getRandomIcon();
-
-            let item = createItem(icon);
+            const icon = getRandomIcon();
+            const item = createItem(icon);
 
             items += item;
 
-            //save the first three symbols
             if (x < 3) {
                 firstThreeItems += item;
             }
         }
 
-        //duplicate the first three symbols at the end, creates seamless transition when animation jumps to original position
         col.innerHTML = items + firstThreeItems;
     }
 }
 
-/*request spin outcome from the server
-async function requestOutcome() {
-    try {
-        const response = await fetch('/spin', {
-            method: 'POST'
-        });
 
-        const data = await response.json();
+// --------------------------------------
+// SPINNING
+// --------------------------------------
 
-        animateReels(data.outcome);
-
-    } catch (error) {
-        console.error('Error getting spin outcome:', error);
-    }
-}
-*/
-
-
-//after spin is requested, play animation until outcome is displayed
 async function spin() {
-    let button = document.querySelector('.start-button');
+    const button = document.querySelector('.start-button');
+    const message = document.getElementById('game-message');
+    const creditsDisplay = document.getElementById('credits');
 
     button.disabled = true;
 
@@ -106,65 +225,86 @@ async function spin() {
             method: 'POST'
         });
 
-        if (!response.ok) {
-            throw new Error('Failed to get spin outcome');
-        }
-
         const data = await response.json();
 
-        let duration = BASE_SPINNING_DURATION;
-
-        //set animation duration for each reel
-        for (let i = 0; i < cols.length; i++) {
-            duration += COLUMN_SPINNING_DURATION;
-
-            cols[i].style.animationDuration = duration + 's';
-
-            duration += randomDuration();
+        if (!response.ok) {
+            message.textContent = data.message || 'Unable to spin!';
+            return;
         }
 
-        //start the reel animation
-        document.getElementById('container').classList.add('spinning');
+        creditsDisplay.textContent = `Credits: ${data.credits}`;
 
-        //update symbols while reels are spinning
-        window.setTimeout(function() {
-            setResult(data.outcome);
-        }, BASE_SPINNING_DURATION * 1000 / 2);
+        if (data.win) {
+            message.textContent = `You won ${data.payout} credits!`;
+        } else {
+            message.textContent = 'No win. Try again!';
+        }
 
-        //stop animation and re-enable button
-        window.setTimeout(function() {
-            document.getElementById('container').classList.remove('spinning');
-            button.disabled = false;
-        }, duration * 1000);
+        setResult(data.outcome);
+
+        await animateReels();
 
     } catch (error) {
-        console.error('Spin error:', error);
+        console.error(error);
+        message.textContent = 'Something went wrong!';
+
+    } finally {
         button.disabled = false;
     }
 }
 
-function setResult(outcome) {
-    //loop through all reels
+
+// Animate all five reels
+async function animateReels() {
+    const animations = [];
+
     for (let i = 0; i < cols.length; i++) {
+        const col = cols[i];
+        const icons = col.querySelectorAll('.icon');
 
-        let col = cols[i];
+        const distance = (icons.length - 3) * ITEM_HEIGHT;
 
-        let results = outcome[i];
+        const duration =
+            (BASE_SPINNING_DURATION + i * COLUMN_SPINNING_DURATION) * 1000;
 
-        let icons = col.querySelectorAll('.icon');
+        const animation = col.animate(
+            [
+                { transform: 'translateY(0)' },
+                { transform: `translateY(-${distance}px)` }
+            ],
+            {
+                duration: duration,
+                easing: 'cubic-bezier(0.15, 0.85, 0.25, 1)'
+            }
+        );
+
+        animations.push(animation.finished);
+    }
+
+    await Promise.all(animations);
+
+    cols.forEach(function(col) {
+        col.style.transform = 'translateY(0)';
+    });
+}
+
+
+// --------------------------------------
+// SETTING THE RESULT
+// --------------------------------------
+
+function setResult(outcome) {
+    for (let i = 0; i < cols.length; i++) {
+        const col = cols[i];
+        const results = outcome[i];
+
+        const icons = col.querySelectorAll('.icon');
 
         for (let j = 0; j < 3; j++) {
-            let item = createItem(results[j]);
+            const item = createItem(results[j]);
 
-            //replace the first three symbols
             icons[j].outerHTML = item;
-
-            //replace the duplicated last three symbols
             icons[icons.length - 3 + j].outerHTML = item;
         }
     }
-}
-
-function randomDuration() {
-    return Math.floor(Math.random() * 10) / 100;
 }

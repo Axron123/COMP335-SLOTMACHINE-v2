@@ -185,15 +185,12 @@ p {
 
 /* Spinning coin */
 
-/* Spinning coin */
-
 .coin {
   width: 64px;
   height: 64px;
 
   background-image: url("/images/coin4_16x16.png");
   background-repeat: no-repeat;
-
   background-size: 576px 64px;
 
   animation: coin-spin 0.8s steps(9) infinite;
@@ -204,7 +201,6 @@ p {
 .col .coin {
   position: relative;
   z-index: 3;
-
   transform: scale(.6);
 }
 
@@ -273,6 +269,11 @@ p {
       0 4px 0 #080718;
 }
 
+.start-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Spinning animation */
 
 #container.spinning .outer-col:nth-of-type(2) .col {
@@ -290,11 +291,6 @@ p {
 #container.spinning .col {
   animation-name: scroll;
   animation-iteration-count: 1;
-
-  /*choppy spin animation*/
-  /*animation-timing-function: steps(30, end);*/
-
-  /*smooth spin animation*/
   animation-timing-function: cubic-bezier(.65, .97, .72, 1);
 }
 
@@ -302,4 +298,103 @@ p {
   to {
       transform: translateY(0);
   }
+}
+
+/* Player information - top right */
+
+.game-info {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+
+  text-align: right;
+  font-family: monospace;
+  color: white;
+  font-size: 18px;
+  z-index: 10;
+}
+
+#credits {
+  margin-bottom: 10px;
+}
+
+#game-message {
+  color: var(--pixel-cyan);
+}
+
+/* Login panel - top left */
+
+#login-panel {
+  width: 280px;
+  padding: 20px;
+
+  background: var(--pixel-dark);
+  border: 4px solid var(--pixel-pink);
+
+  box-shadow: 6px 6px 0 var(--pixel-purple);
+
+  position: fixed;
+  top: 20px;
+  left: 20px;
+
+  font-family: monospace;
+  color: white;
+  z-index: 20;
+}
+
+#login-panel h2 {
+  color: var(--pixel-cyan);
+  text-align: center;
+  margin-top: 0;
+}
+
+/* Login and registration forms */
+
+#login-form,
+#register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#login-panel input {
+  padding: 10px;
+
+  background: #252044;
+  border: 2px solid var(--pixel-purple);
+
+  color: white;
+  font-family: monospace;
+  outline: none;
+}
+
+#login-panel input:focus {
+  border-color: var(--pixel-cyan);
+}
+
+/* Login and registration buttons */
+
+#login-panel button {
+  padding: 10px;
+
+  background: var(--pixel-pink);
+  border: none;
+
+  color: white;
+  font-family: monospace;
+  font-weight: bold;
+
+  cursor: pointer;
+}
+
+#login-panel button:hover {
+  background: var(--pixel-orange);
+}
+
+/* Login messages */
+
+#login-message {
+  color: var(--pixel-orange);
+  text-align: center;
+  font-size: 13px;
 }

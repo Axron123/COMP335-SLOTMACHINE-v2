@@ -29,4 +29,39 @@ function generateOutcome() {
     return results;
 }
 
-module.exports = { generateOutcome };
+
+const SPIN_COST = 5;
+
+const PAYOUTS = {
+    banana: 20,
+    cherry: 30,
+    watermelon: 50,
+    lemon: 10,
+    coin: 100
+};
+
+// Calculate the payout for a spin
+function calculatePayout(outcome) {
+
+    // Get the middle symbol from each reel
+    const middleRow = outcome.map(reel => reel[1]);
+
+    // Check whether all five middle symbols match
+    const allMatch = middleRow.every(
+        symbol => symbol === middleRow[0]
+    );
+
+    // Return the payout if all five match
+    if (allMatch) {
+        return PAYOUTS[middleRow[0]];
+    }
+
+    return 0;
+}
+
+
+module.exports = {
+    generateOutcome,
+    calculatePayout,
+    SPIN_COST
+};

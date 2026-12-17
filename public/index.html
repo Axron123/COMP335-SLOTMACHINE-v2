@@ -1,46 +1,58 @@
+
+<!DOCTYPE html>
 <html>
-
 <head>
-  <title>Slot Machine</title>
-  <link rel="stylesheet" href="/stylesheets/style.css">
-
-  <script src="/javascripts/animation.js" defer></script>
+    <title>Slot Machine</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+    <script src="/javascripts/animation.js" defer></script>
 </head>
-
 <body>
-  <h1>Slot Machine</h1>
-  <p>Welcome to the Slot Machine</p>
+    <h1>Slot Machine</h1>
+    <p>Welcome to the Slot Machine</p>
 
-  <div id="container">
-    <div class="window-border">
-        <div class="window">
-            <div class="outer-spacer"></div>
-            <div class="outer-col">
-                <div class="col"></div>
-            </div>
-            <div class="outer-spacer"></div>
-            <div class="outer-col">
-                <div class="col"></div>
-            </div>
-            <div class="outer-spacer"></div>
-            <div class="outer-col">
-                <div class="col"></div>
-            </div>
-            <div class="outer-spacer"></div>
-            <div class="outer-col">
-                <div class="col"></div>
-            </div>
-            <div class="outer-spacer"></div>
-            <div class="outer-col">
-                <div class="col"></div>
-            </div>
-            <div class="outer-spacer"></div>
-        </div>
+    <div class="game-info">
+        <div id="credits">Credits: 1000</div>
+        <div id="game-message"></div>
     </div>
 
-    <input type="button" onclick="spin(this)" class="start-button" value="Spin"/>
-</div>
+    <div id="login-panel">
+        <h2>PLAYER LOGIN</h2>
 
+        <form id="login-form">
+            <input type="text" id="username" placeholder="USERNAME" required>
+            <input type="password" id="password" placeholder="PASSWORD" required>
+            <button type="submit">LOGIN</button>
+        </form>
+
+        <form id="register-form" style="display: none;">
+            <input type="text" id="register-username" placeholder="NEW USERNAME" required>
+            <input type="password" id="register-password" placeholder="NEW PASSWORD" required>
+            <button type="submit">REGISTER</button>
+        </form>
+
+        <button type="button" id="show-register">CREATE ACCOUNT</button>
+
+        <p id="login-message"></p>
+    </div>
+
+    <div id="container">
+        <div class="window-border">
+            <div class="window">
+                <div class="outer-spacer"></div>
+                <div class="outer-col"><div class="col"></div></div>
+                <div class="outer-spacer"></div>
+                <div class="outer-col"><div class="col"></div></div>
+                <div class="outer-spacer"></div>
+                <div class="outer-col"><div class="col"></div></div>
+                <div class="outer-spacer"></div>
+                <div class="outer-col"><div class="col"></div></div>
+                <div class="outer-spacer"></div>
+                <div class="outer-col"><div class="col"></div></div>
+                <div class="outer-spacer"></div>
+            </div>
+        </div>
+
+        <input type="button" class="start-button" value="Spin"/>
+    </div>
 </body>
-
 </html>
