@@ -95,10 +95,11 @@ async function requestOutcome() {
 */
 
 
-//after spin is requested, play animation until outcome is displayed
 
 
+//Spins are handled through here
 async function spin() {
+    //button press wait for
     let button = document.querySelector('.start-button');
 
     button.disabled = true;
