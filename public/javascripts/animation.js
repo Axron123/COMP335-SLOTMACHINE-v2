@@ -188,7 +188,7 @@ function setInitialItems() {
 
     for (let i = 0; i < cols.length; i++) {
         const col = cols[i];
-        const amountOfItems = baseItemAmount + (i * 3);
+        const amountOfItems = baseItemAmount;
 
         let items = '';
         let firstThreeItems = '';

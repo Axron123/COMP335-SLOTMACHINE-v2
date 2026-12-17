@@ -33,11 +33,11 @@ function generateOutcome() {
 const SPIN_COST = 5;
 
 const PAYOUTS = {
-    banana: 20,
-    cherry: 30,
-    watermelon: 50,
-    lemon: 10,
-    coin: 100
+    banana: 200,
+    cherry: 300,
+    watermelon: 500,
+    lemon: 100,
+    coin: 1000
 };
 
 // Calculate the payout for a spin
